@@ -1,6 +1,6 @@
-import React,{useMemo,useState} from 'react';
+import React,{useMemo,useState,useEffect} from 'react';
 import{createRoot}from'react-dom/client';
-import{Activity,ArrowUpRight,Check,CheckCircle2,ChevronRight,CircleHelp,Code2,Command,FileText,Filter,Inbox,LayoutDashboard,Mail,MessageCircle,MoreHorizontal,Play,Plus,Search,Send,Settings,ShieldCheck,Sparkles,Wallet,Users,Workflow,Zap}from'lucide-react';
+import{Activity,ArrowUpRight,Check,CheckCircle2,ChevronRight,CircleHelp,Code2,Command,FileText,Filter,Inbox,LayoutDashboard,Mail,MessageCircle,Moon,MoreHorizontal,Play,Plus,Search,Send,Settings,ShieldCheck,Sparkles,Sun,Wallet,Users,Workflow,Zap}from'lucide-react';
 import'./style.css';
 
 const groups={
@@ -19,13 +19,15 @@ Social:{color:'#caff32',agents:['Social Listener','Comment Responder','DM Assist
 };
 const initialTasks=[
 {team:'Sales',name:'Find qualified local business leads',detail:'Café Linden · Bengaluru',status:'Running',time:'Just now'},
-{team:'Marketing',name:'Draft this week’s social content',detail:'Instagram · 3 posts',status:'Scheduled',time:'4 min ago'},
+{team:'Marketing',name:"Draft this week's social content",detail:'Instagram · 3 posts',status:'Scheduled',time:'4 min ago'},
 {team:'Support',name:'Reply to customer asking about order',detail:'Jonas K. · Inbox triage',status:'Needs review',time:'8 min ago'},
 {team:'Finance',name:'Send outstanding invoice reminders',detail:'3 invoices · ₹2,205',status:'Ready',time:'12 min ago'}
 ];
 function App(){
  const [tab,setTab]=useState('You'),[selected,setSelected]=useState(null),[query,setQuery]=useState(''),[tasks,setTasks]=useState(initialTasks),[running,setRunning]=useState(true),[toast,setToast]=useState('');
  const [done,setDone]=useState([]);
+ const [darkMode,setDarkMode]=useState(true);
+ useEffect(()=>{document.documentElement.classList.toggle('light',!darkMode);},[darkMode]);
  const notify=m=>{setToast(m);setTimeout(()=>setToast(''),2400)};
  const all=Object.entries(groups).flatMap(([team,g])=>g.agents.map(name=>({team,name})));
  const visible=useMemo(()=>all.filter(a=>(tab==='You'||a.team===tab)&&(`${a.name} ${a.team}`).toLowerCase().includes(query.toLowerCase())),[tab,query]);
@@ -39,7 +41,7 @@ function App(){
    <div className="navlabel second">MANAGE</div><button className="navitem" onClick={()=>notify('Integrations settings are a demo placeholder')}><Zap size={17}/>Integrations</button><button className="navitem" onClick={()=>notify('Settings are a demo placeholder')}><Settings size={17}/>Settings</button>
    <div className="sidebar-bottom"><div className="statusdot"></div><div><b>All systems operational</b><small>Last sync just now</small></div></div>
   </aside>
-  <main className="main"><header><div className="crumb">Workspace <ChevronRight size={13}/> <b>Overview</b></div><div className="header-right"><span className="live"><i/> Orchestrator {running?'active':'paused'}</span><button className="iconbtn" onClick={()=>notify('No new notifications')}><Activity size={17}/></button><div className="avatar small">A</div></div></header>
+  <main className="main"><header><div className="crumb">Workspace <ChevronRight size={13}/> <b>Overview</b></div><div className="header-right"><span className="live"><i/> Orchestrator {running?'active':'paused'}</span><button className="iconbtn" onClick={()=>notify('No new notifications')}><Activity size={17}/></button><div className="avatar small">A</div><button className="toggle-btn" onClick={()=>setDarkMode(prev=>!prev)}>{darkMode?<Sun size={14}/>:<Moon size={14}/>}{darkMode?'Light':'Dark'}</button></div></header>
    <section className="hero"><div><div className="eyebrow"><span className="pulse"></span> YOUR AUTONOMOUS COMPANY</div><h1><em>0</em> employees.<br/><strong>48 AI agents.</strong></h1><p>One human in the loop. A whole company at work.</p><div className="human-pill"><span>YOU</span> the only human <ArrowUpRight size={13}/></div></div><div className="hero-art"><div className="orbit o1"></div><div className="orbit o2"></div><div className="core"><Sparkles size={29}/></div><div className="orbit-label l1">AI CEO</div><div className="orbit-label l2">48 AGENTS</div><div className="orbit-label l3">CLAUDE CODE</div></div></section>
    <section className="stats"><div><span>ACTIVE AGENTS</span><b>48 <small>/ 48</small></b><i>All departments online</i></div><div><span>TASKS IN MOTION</span><b>{tasks.length+12}</b><i>Across 6 departments</i></div><div><span>HUMAN APPROVALS</span><b>04</b><i>Waiting for your review</i></div><div><span>COMPANY MODE</span><b className="mode">{running?'Autonomous':'Paused'}</b><i>Claude Code orchestrated</i></div></section>
    <section className="section-head"><div><div className="eyebrow">THE ORG CHART</div><h2>Meet your AI team</h2><p>Specialized agents, one coordinated company.</p></div><button className={'runbtn '+(!running?'paused':'')} onClick={()=>{setRunning(!running);notify(running?'Company paused':'Company resumed')}}>{running?'Pause company':'Resume company'} <span>Ⅱ</span></button></section>
